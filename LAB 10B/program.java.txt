@@ -1,0 +1,139 @@
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Scanner;
+
+class Student {
+    private String usn;
+    private String name;
+    private String branch;
+    private double cgpa;
+
+    public Student(String usn, String name, String branch, double cgpa) {
+        this.usn = usn;
+        this.name = name;
+        this.branch = branch;
+        this.cgpa = cgpa;
+    }
+
+    public String getUsn() {
+        return usn;
+    }
+
+    @Override
+    public String toString() {
+        return String.format("USN: %-12s | Name: %-18s | Branch: %-6s | CGPA: %.2f",
+                usn, name, branch, cgpa);
+    }
+}
+
+public class PlacementRegistrationSystem {
+    private ArrayList<Student> studentList = new ArrayList<>();
+    private HashMap<String, Student> studentMap = new HashMap<>();
+
+    // Register a new student
+    public void registerStudent(String usn, String name, String branch, double cgpa) {
+        String key = usn.toUpperCase();
+        if (studentMap.containsKey(key)) {
+            System.out.println("Registration Failed: Student with USN " + key + " is already registered.");
+            return;
+        }
+        Student student = new Student(key, name, branch.toUpperCase(), cgpa);
+        studentList.add(student);
+        studentMap.put(key, student);
+        System.out.println("Success: Registered " + name + " (" + key + ").");
+    }
+
+    // Search student by USN using HashMap
+    public void searchByUsn(String usn) {
+        Student s = studentMap.get(usn.toUpperCase());
+        if (s != null) {
+            System.out.println("Record Found -> " + s);
+        } else {
+            System.out.println("Not Found: No student registered with USN " + usn.toUpperCase() + ".");
+        }
+    }
+
+    // Remove student record from both HashMap and ArrayList
+    public void removeRecord(String usn) {
+        String key = usn.toUpperCase();
+        Student removedStudent = studentMap.remove(key);
+        if (removedStudent != null) {
+            // Safe removal from ArrayList using Iterator
+            Iterator<Student> iterator = studentList.iterator();
+            while (iterator.hasNext()) {
+                if (iterator.next().getUsn().equals(key)) {
+                    iterator.remove();
+                    break;
+                }
+            }
+            System.out.println("Success: Record for USN " + key + " removed.");
+        } else {
+            System.out.println("Not Found: Cannot remove. USN " + key + " does not exist.");
+        }
+    }
+
+    // Display all registered students using an Iterator
+    public void displayAllStudents() {
+        if (studentList.isEmpty()) {
+            System.out.println("No students registered for placement yet.");
+            return;
+        }
+        System.out.println("\n--- Registered Students for Placement ---");
+        Iterator<Student> iterator = studentList.iterator();
+        while (iterator.hasNext()) {
+            System.out.println(iterator.next());
+        }
+        System.out.println("-----------------------------------------");
+    }
+
+    public static void main(String[] args) {
+        PlacementRegistrationSystem system = new PlacementRegistrationSystem();
+        Scanner sc = new Scanner(System.in);
+        int choice;
+
+        do {
+            System.out.println("\n=== College Placement Registration ===");
+            System.out.println("1. Register Student");
+            System.out.println("2. Search by USN");
+            System.out.println("3. Remove Student Record");
+            System.out.println("4. Display All Students");
+            System.out.println("0. Exit");
+            System.out.print("Enter choice: ");
+            choice = sc.nextInt();
+            sc.nextLine(); // consume newline
+
+            switch (choice) {
+                case 1:
+                    System.out.print("Enter USN: ");
+                    String usn = sc.nextLine();
+                    System.out.print("Enter Name: ");
+                    String name = sc.nextLine();
+                    System.out.print("Enter Branch: ");
+                    String branch = sc.nextLine();
+                    System.out.print("Enter CGPA: ");
+                    double cgpa = sc.nextDouble();
+                    system.registerStudent(usn, name, branch, cgpa);
+                    break;
+                case 2:
+                    System.out.print("Enter USN to search: ");
+                    system.searchByUsn(sc.nextLine());
+                    break;
+                case 3:
+                    System.out.print("Enter USN to remove: ");
+                    system.removeRecord(sc.nextLine());
+                    break;
+                case 4:
+                    system.displayAllStudents();
+                    break;
+                case 0:
+                    System.out.println("Exiting Placement Registration System.");
+                    break;
+                default:
+                    System.out.println("Invalid choice.");
+            }
+        } while (choice != 0);
+
+        sc.close();
+    }
+}
